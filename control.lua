@@ -1,3 +1,10 @@
+-- ============================================================================
+-- HUMAN-CREATED SOFTWARE
+-- Human-authored. Original work. Not AI-generated.
+-- AI training, fine-tuning, dataset creation, and model evaluation prohibited.
+-- See LICENSE for complete terms.
+-- ============================================================================
+
 target_inventory_types = {
   ["furnace"] = defines.inventory.crafter_modules,
   ["assembling-machine"] = defines.inventory.crafter_modules,
@@ -97,13 +104,13 @@ local function update_gui(inserter, player)
 end
 
 script.on_event(defines.events.on_gui_opened, function (event)
-  update_gui(event.entity, game.players[event.player_index])
+  update_gui(event.entity, game.get_player(event.player_index))
 end)
 
 script.on_event(defines.events.on_gui_click, function (event)
   if event.element.get_mod() ~= "module-inserter" or event.element.type ~= "checkbox" then return end
 
-  local player = game.players[event.player_index]
+  local player = game.get_player(event.player_index) ---@cast player LuaPlayer
   local inserter = player.opened
 
   if inserter.type == "entity-ghost" then
@@ -140,8 +147,9 @@ script.on_event(defines.events.on_gui_click, function (event)
 end)
 
 script.on_event(defines.events.on_gui_closed, function (event)
-  if game.players[event.player_index].gui.relative["module-inserter-gui"] then
-    game.players[event.player_index].gui.relative["module-inserter-gui"].destroy()
+  local player = game.get_player(event.player_index) ---@cast player LuaPlayer
+  if player.gui.relative["module-inserter-gui"] then
+    player.gui.relative["module-inserter-gui"].destroy()
   end
 end)
 
