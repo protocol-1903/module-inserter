@@ -7,5 +7,7 @@
   "contact": "https://discord.gg/K3fXMGVc4z",
   "homepage": "https://github.com/protocol-1903/module-inserter",
   "factorio_version": "2.1",
-  "dependencies": ["base >= 2.0.57"]
+  "dependencies": [
+    "base >= 2.0.57"
+  ]
 }

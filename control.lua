@@ -11,7 +11,7 @@ target_inventory_types = {
   ["lab"] = defines.inventory.lab_modules,
   ["mining-drill"] = defines.inventory.mining_drill_modules,
   ["beacon"] = defines.inventory.beacon_modules,
-  ["proxy-container"] = ":D"
+  ["proxy-container"] = ":D",
 }
 
 local function valid(metadata_index)
@@ -28,7 +28,7 @@ local function valid(metadata_index)
   return true
 end
 
-script.on_configuration_changed(function (event)
+script.on_configuration_changed(function(event)
   for index in pairs(storage) do
     valid(index)
   end
@@ -40,20 +40,20 @@ local function update_targets(inserter)
       if index ~= "inserter" then
         -- move entity to new target position
         entity.teleport(inserter[index == "drop_target" and "drop_position" or "pickup_position"])
-        target = entity.surface.find_entities_filtered{
+        target = entity.surface.find_entities_filtered {
           position = entity.position,
           type = {
             "furnace",
             "assembling-machine",
             "lab",
-            "mining-drill"
-          }
+            "mining-drill",
+          },
         }[1]
 
         if target and target.type == "assembling-machine" and target.name:sub(-7) == "-source" then
-          target = entity.surface.find_entities_filtered{
+          target = entity.surface.find_entities_filtered {
             position = target.position,
-            name = target.name:sub(1,-8)
+            name = target.name:sub(1, -8),
           }[1]
         end
 
@@ -73,41 +73,41 @@ local function update_gui(inserter, player)
     player.gui.relative["module-inserter-gui"].destroy()
   end
 
-  local window = player.gui.relative.add{
+  local window = player.gui.relative.add {
     type = "frame",
     name = "module-inserter-gui",
     caption = { "mi-window.frame" },
     direction = "vertical",
     anchor = {
       gui = defines.relative_gui_type.inserter_gui,
-      position = defines.relative_gui_position.right
-    }
-  }.add{
+      position = defines.relative_gui_position.right,
+    },
+  }.add {
     type = "frame",
     style = "inside_shallow_frame_with_padding_and_vertical_spacing",
-    direction = "vertical"
+    direction = "vertical",
   }
-  window.add{
+  window.add {
     type = "checkbox",
     name = "drop_target",
     style = "caption_checkbox",
     state = inserter.tags and inserter.tags["module-inserter"].drop_target or storage[inserter.unit_number] and storage[inserter.unit_number].drop_target and true or false,
-    caption = { "mi-window.insert" }
+    caption = { "mi-window.insert" },
   }
-  window.add{
+  window.add {
     type = "checkbox",
     name = "pickup_target",
     style = "caption_checkbox",
     state = inserter.tags and inserter.tags["module-inserter"].pickup_target or storage[inserter.unit_number] and storage[inserter.unit_number].pickup_target and true or false,
-    caption = { "mi-window.remove" }
+    caption = { "mi-window.remove" },
   }
 end
 
-script.on_event(defines.events.on_gui_opened, function (event)
+script.on_event(defines.events.on_gui_opened, function(event)
   update_gui(event.entity, game.get_player(event.player_index))
 end)
 
-script.on_event(defines.events.on_gui_click, function (event)
+script.on_event(defines.events.on_gui_click, function(event)
   if event.element.get_mod() ~= "module-inserter" or event.element.type ~= "checkbox" then return end
 
   local player = game.get_player(event.player_index) ---@cast player LuaPlayer
@@ -121,10 +121,10 @@ script.on_event(defines.events.on_gui_click, function (event)
     local target = inserter[event.element.name]
     if event.element.state then
       -- create proxy container
-      local proxy = inserter.surface.create_entity{
+      local proxy = inserter.surface.create_entity {
         name = "module-inserter-target",
         force = inserter.force,
-        position = event.element.name == "drop_target" and inserter.drop_position or inserter.pickup_position
+        position = event.element.name == "drop_target" and inserter.drop_position or inserter.pickup_position,
       }
       -- set target, will automatically fail if it does not exist
       proxy.proxy_target_entity = target
@@ -146,7 +146,7 @@ script.on_event(defines.events.on_gui_click, function (event)
   end
 end)
 
-script.on_event(defines.events.on_gui_closed, function (event)
+script.on_event(defines.events.on_gui_closed, function(event)
   local player = game.get_player(event.player_index) ---@cast player LuaPlayer
   if player.gui.relative["module-inserter-gui"] then
     player.gui.relative["module-inserter-gui"].destroy()
@@ -160,9 +160,9 @@ local function on_created(event)
   elseif event.entity.type ~= "inserter" then
     -- connect proxies to newly created entity
     local target = event.entity
-    for _, proxy in pairs(target.surface.find_entities_filtered{
+    for _, proxy in pairs(target.surface.find_entities_filtered {
       area = target.bounding_box,
-      name = "module-inserter-target"
+      name = "module-inserter-target",
     }) do
       proxy.proxy_target_entity = target
       proxy.proxy_target_inventory = target_inventory_types[target.type]
@@ -179,11 +179,11 @@ local function on_destroyed(event)
 end
 
 event_filter = {
-  {filter = "type", type = "inserter"},
-  {filter = "type", type = "furnace"},
-  {filter = "type", type = "assembling-machine"},
-  {filter = "type", type = "lab"},
-  {filter = "type", type = "mining-drill"}
+  { filter = "type", type = "inserter" },
+  { filter = "type", type = "furnace" },
+  { filter = "type", type = "assembling-machine" },
+  { filter = "type", type = "lab" },
+  { filter = "type", type = "mining-drill" },
 }
 
 script.on_event(defines.events.on_built_entity, on_created, event_filter)
@@ -193,25 +193,25 @@ script.on_event(defines.events.script_raised_built, on_created, event_filter)
 script.on_event(defines.events.script_raised_revive, on_created, event_filter)
 
 -- only needs to register for inserter removal
-script.on_event(defines.events.on_player_mined_entity, on_destroyed, {{filter = "type", type = "inserter"}})
-script.on_event(defines.events.on_robot_mined_entity, on_destroyed, {{filter = "type", type = "inserter"}})
-script.on_event(defines.events.on_space_platform_mined_entity, on_destroyed, {{filter = "type", type = "inserter"}})
-script.on_event(defines.events.script_raised_destroy, on_destroyed, {{filter = "type", type = "inserter"}})
-script.on_event(defines.events.on_entity_died, on_destroyed, {{filter = "type", type = "inserter"}})
+script.on_event(defines.events.on_player_mined_entity, on_destroyed, { { filter = "type", type = "inserter" } })
+script.on_event(defines.events.on_robot_mined_entity, on_destroyed, { { filter = "type", type = "inserter" } })
+script.on_event(defines.events.on_space_platform_mined_entity, on_destroyed, { { filter = "type", type = "inserter" } })
+script.on_event(defines.events.script_raised_destroy, on_destroyed, { { filter = "type", type = "inserter" } })
+script.on_event(defines.events.on_entity_died, on_destroyed, { { filter = "type", type = "inserter" } })
 
-script.on_event(defines.events.on_player_rotated_entity, function (event)
+script.on_event(defines.events.on_player_rotated_entity, function(event)
   update_targets(event.entity)
 end)
 
-script.on_event(defines.events.on_entity_settings_pasted, function (event)
+script.on_event(defines.events.on_entity_settings_pasted, function(event)
 
 end)
 
-script.on_event(defines.events.on_player_setup_blueprint, function (event)
+script.on_event(defines.events.on_player_setup_blueprint, function(event)
 
 end)
 
-script.on_event(defines.events.on_player_configured_blueprint, function (event)
+script.on_event(defines.events.on_player_configured_blueprint, function(event)
 
 end)
 
